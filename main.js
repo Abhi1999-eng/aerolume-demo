@@ -191,7 +191,7 @@ const isMobile = () => window.innerWidth < 900;
 
 // pos, rot (euler), scale, explode, wire, rail, opacity
 const desktopKeys = [
-  { pos: [1.3, 0.0, 0], rot: [0.45, -0.7, 0.18], s: 1.15, ex: 0, wi: 0, ra: 0, op: 1 },   // hero
+  { pos: [1.55, 0.4, 0], rot: [0.45, -0.7, 0.18], s: 0.88, ex: 0, wi: 0, ra: 0, op: 1 },    // hero: right of the text
   { pos: [-1.9, 0.35, 0], rot: [0.25, 0.5, -0.45], s: 1.0, ex: 0, wi: 0, ra: 0, op: 1 },  // concept: banking flight
   { pos: [1.9, 0.1, 0], rot: [1.15, 0.25, 0.0], s: 1.05, ex: 1, wi: 0, ra: 0, op: 1 },    // design: exploded top view
   { pos: [-1.9, 0.0, 0], rot: [0.3, 2.3, 0.1], s: 1.1, ex: 0, wi: 1, ra: 0, op: 1 },      // build: blueprint
