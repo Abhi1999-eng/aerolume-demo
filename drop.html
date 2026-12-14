@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aerolume AL-7 | Drawn, Tooled, Flown (a concept by Scaleqode)</title>
+  <meta name="description" content="A concept site by Scaleqode. Aerolume is a made-up aircraft maker: follow the AL-7 from drawing to drop.">
+  <meta name="robots" content="noindex">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js" crossorigin>
+  <link rel="stylesheet" href="drop.css?v=13">
+</head>
+<body>
+  <!-- Boot sequence -->
+  <div class="boot" id="boot">
+    <div class="boot-inner">
+      <svg class="boot-wing" viewBox="0 0 120 60" aria-hidden="true"><path d="M60 6 L114 54 L90 54 L60 27 L30 54 L6 54 Z"/></svg>
+      <pre id="bootLog"></pre>
+      <div class="boot-bar"><span id="bootBar"></span></div>
+    </div>
+  </div>
+
+  <!-- 3D stage: real footage background, drone, payload, teardown, mushroom cloud -->
+  <canvas id="stage"></canvas>
+
+  <!-- Kinetic scene title -->
+  <div class="mega" id="mega" aria-hidden="true"></div>
+
+  <!-- Teardown labels, focus reticle -->
+  <div class="tags" id="tags"></div>
+  <div class="reticle" id="reticle" aria-hidden="true"><i></i><i></i><i></i><i></i><b id="reticleZoom">×4.0</b></div>
+
+  <!-- HUD -->
+  <div class="hud" aria-hidden="true">
+    <div class="hud-c tl"></div><div class="hud-c tr"></div><div class="hud-c bl"></div><div class="hud-c br"></div>
+    <div class="hud-top">
+      <span><span data-i18n="hudAlt">ALT</span> <b id="hAlt">18 000</b> <span data-i18n="unitM">m</span></span>
+      <span><span data-i18n="hudVel">VEL</span> <b id="hVel">000</b> <span data-i18n="unitMs">m/s</span></span>
+      <span><span data-i18n="hudTime">T</span> <b id="hT">−00:20.0</b></span>
+      <span class="scan" id="hScan"></span>
+    </div>
+    <div class="hud-alt"><i id="hAltBar"></i></div>
+  </div>
+
+  <header class="nav">
+    <a href="index.html" class="brand">
+      <svg viewBox="0 0 120 60" aria-hidden="true"><path d="M60 6 L114 54 L90 54 L60 27 L30 54 L6 54 Z"/></svg>
+      <span>AERO<em>LUME</em></span>
+    </a>
+    <span class="op" data-i18n="op">FROM VISION TO IMPACT</span>
+    <div class="nav-right">
+      <a class="concept" href="https://scaleqode.com/?ref=aerolume" target="_blank" rel="noopener">Concept by Scaleqode</a>
+      <div class="lang" role="group" aria-label="Language" data-i18n-aria="ariaLang">
+        <button type="button" data-lang="en" lang="en">EN</button>
+        <button type="button" data-lang="zh" lang="zh-Hans">中文</button>
+        <button type="button" data-lang="ja" lang="ja">日本語</button>
+      </div>
+      <a href="index.html" class="btn btn-sm nav-eg">AL-7</a>
+    </div>
+  </header>
+
+  <!-- Story timeline rail -->
+  <aside class="timeline" id="timeline" aria-label="Story timeline" data-i18n-aria="ariaTimeline">
+    <div class="tl-track"><i id="tlFill"></i></div>
+    <ol id="tlList"></ol>
+  </aside>
+
+  <!-- Hero (beat 0) -->
+  <section class="hero" aria-label="Introduction" data-i18n-aria="ariaIntro">
+    <p class="eyebrow" data-i18n="eyebrow">Aerolume · Unmanned systems under one roof</p>
+    <h1 class="words" id="heroTitle"><span><i>Drawn</i></span> <span><i>on</i></span> <span><i>paper.</i></span><br><span><i>Proven</i></span> <span><i>in</i></span> <span><i>the</i></span> <span><i>air.</i></span></h1>
+  </section>
+
+  <!-- Chapter card -->
+  <div class="log hide" id="log" aria-live="polite">
+    <div class="log-head"><span id="logStamp"></span></div>
+    <h2 id="logTitle"></h2>
+    <div class="log-body" id="logText"></div>
+  </div>
+
+  <!-- Part dossier (hover / tap a part). The zoom window is a hole the 3D canvas renders into. -->
+  <div class="dossier" id="dossier" role="dialog" aria-label="Part details" data-i18n-aria="ariaPart">
+    <div class="d-zoom" id="dZoom"><span data-i18n="liveZoom">LIVE ZOOM</span></div>
+    <div class="d-info">
+      <div class="d-id"><span id="dIdx"></span><em id="dCode"></em></div>
+      <h3 id="dName"></h3>
+      <p id="dText"></p>
+      <dl id="dStats"></dl>
+    </div>
+  </div>
+
+  <!-- Parts index (also the touch-friendly way in) -->
+  <nav class="parts" id="parts" aria-label="Payload parts" data-i18n-aria="ariaParts"></nav>
+
+  <!-- Impact flash + shockwave -->
+  <div class="flash" id="flash" aria-hidden="true"></div>
+
+  <!-- Epilogue -->
+  <section class="outro" id="outro">
+    <h1 class="words" id="finaleTitle"><span><i>Built</i></span> <span><i>to</i></span> <span><i>stay</i></span> <span><i>up.</i></span><br><span><i>Made</i></span> <span><i>to</i></span> <span><i>land</i></span> <span><i>true.</i></span></h1>
+    <p class="wordmark"><b>AEROLUME</b><span data-i18n="tagline">Built to stay up.</span></p>
+    <div class="outro-cta">
+      <a class="btn" href="index.html#specs" data-i18n="ctaCapabilities">See the AL-7 specs</a>
+      <a class="btn ghost" href="index.html#contact" data-i18n="ctaTeam">Enquire (it is a concept)</a>
+    </div>
+    <button class="replay" id="replay" type="button" data-i18n="replay">↺ Replay the story</button>
+    <small class="disclaimer" data-i18n="disclaimer">A concept by Scaleqode. Aerolume and the AL-7 are made up, and the payload is illustrative. Aerial footage: Pexels.</small>
+  </section>
+
+  <!-- Scroll length: each block is one beat of the story -->
+  <main class="track" id="track">
+    <section></section><section></section><section></section><section></section>
+    <section></section><section></section><section></section><section></section>
+  </main>
+
+  <div class="cue" id="cue"><span data-i18n="cue">Scroll to begin</span> <i></i></div>
+
+  <script type="importmap">
+    { "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
+      "lenis": "https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.mjs"
+    } }
+  </script>
+  <script>
+    // boot sequence runs on its own, so a slow or failing 3D load never leaves the page stuck
+    (function () {
+      var BOOT = {
+        en: [
+          'AEROLUME // <b>DRAWN · TOOLED · FLOWN</b>',
+          '> airframe AL-7 .............. <b>NOMINAL</b>',
+          '> payload .................... <b>ON PYLON</b>',
+          '> scan head .................. <b>STANDBY</b>',
+          '> altitude ................... <b>18 000 m</b>',
+          '> chapters ................... <b>06</b>',
+          '> concept by scaleqode ....... <b>●</b>'
+        ],
+        zh: [
+          'AEROLUME // <b>设计 · 制造 · 飞行</b>',
+          '> 机体 AL-7 .......... <b>正常</b>',
+          '> 载荷 ............... <b>已挂载</b>',
+          '> 扫描头 ............. <b>待命</b>',
+          '> 高度 ............... <b>18 000 米</b>',
+          '> 章节 ............... <b>06</b>',
+          '> scaleqode 概念作品 .. <b>●</b>'
+        ],
+        ja: [
+          'AEROLUME // <b>描く · 作る · 飛ばす</b>',
+          '> 機体 AL-7 .......... <b>正常</b>',
+          '> ペイロード ......... <b>搭載済み</b>',
+          '> スキャンヘッド ..... <b>待機</b>',
+          '> 高度 ............... <b>18 000 m</b>',
+          '> チャプター ......... <b>06</b>',
+          '> scaleqode のコンセプト <b>●</b>'
+        ]
+      };
+      var code = new URLSearchParams(location.search).get('lang');
+      if (!BOOT[code]) { try { code = localStorage.getItem('al-lang'); } catch (e) { code = null; } }
+      if (!BOOT[code]) { var nl = (navigator.language || 'en').toLowerCase(); code = nl.indexOf('zh') === 0 ? 'zh' : nl.indexOf('ja') === 0 ? 'ja' : 'en'; }
+      document.documentElement.lang = { en: 'en', zh: 'zh-Hans', ja: 'ja' }[code];
+      var lines = BOOT[code];
+      var fast = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var log = document.getElementById('bootLog'), bar = document.getElementById('bootBar'), n = 0;
+      // lines tick in while the 3D scene warms up; the screen lifts as soon as it is ready (8 s cap)
+      var start = Date.now();
+      var t = setInterval(function () {
+        if (n < lines.length) {
+          log.innerHTML = lines.slice(0, ++n).join('\n');
+          bar.style.width = (n / lines.length) * 90 + '%';
+        }
+        if (n >= lines.length && (window.__alReady || Date.now() - start > 8000)) {
+          clearInterval(t);
+          bar.style.width = '100%';
+          setTimeout(function () { document.getElementById('boot').classList.add('done'); }, 200);
+        }
+      }, fast ? 30 : 110);
+    })();
+  </script>
+  <script type="module" src="drop.js?v=13"></script>
+</body>
+</html>
